@@ -6,22 +6,22 @@ Right now the app runs on **sample data**. Real accounts, orders and payments co
 
 ## What's where
 
-| Folder | What it holds |
-|---|---|
-| `src/app/` | Screens. `sign-in.tsx`, then one folder per login: `store/`, `rep/`, `admin/` |
-| `src/components/` | Shared pieces: buttons, cards, icons, the logo, tab bars |
-| `src/theme/` | Approved colors (dark default + light), fonts, corner sizes |
+| Folder                   | What it holds                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`               | Screens. `sign-in.tsx`, then one folder per login: `store/`, `rep/`, `admin/`                                                |
+| `src/components/`        | Shared pieces: buttons, cards, icons, the logo, tab bars                                                                     |
+| `src/theme/`             | Approved colors (dark default + light), fonts, corner sizes                                                                  |
 | `src/lib/order-rules.ts` | The wholesale rules (100 minimum, $2 each, 48 hours ahead, route days). Plain functions so the server can use the same rules |
-| `src/data/` | Sample products and orders |
-| `assets/` | Official logo (always on black) and product photos |
+| `src/data/`              | Sample products and orders                                                                                                   |
+| `assets/`                | Official logo (always on black) and product photos                                                                           |
 
 ## Versions of the app
 
-| Version | App name | Who uses it |
-|---|---|---|
-| development | Nono José Dev | Local work |
-| test | Nono José Test | TestFlight, installed next to the real app |
-| production | Nono José | App Store and Google Play |
+| Version     | App name       | Who uses it                                |
+| ----------- | -------------- | ------------------------------------------ |
+| development | Nono José Dev  | Local work                                 |
+| test        | Nono José Test | TestFlight, installed next to the real app |
+| production  | Nono José      | App Store and Google Play                  |
 
 App IDs are `com.nonojose.wholesale` (plus `.test` / `.dev`), named for Nono José so the app can be transferred to their own accounts later.
 
