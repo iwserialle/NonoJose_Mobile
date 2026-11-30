@@ -23,7 +23,7 @@ const { name, id } = variants[variant];
 // where environment variables from GitHub or PowerShell don't reach. Until then an
 // EAS_PROJECT_ID environment variable can supply it, and without either the app
 // runs without over-the-air updates.
-const PROJECT_ID = '';
+const PROJECT_ID = 'e6f4a1a8-3b35-4525-a502-ed806e91b829';
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || PROJECT_ID;
 
 const config: ExpoConfig = {
