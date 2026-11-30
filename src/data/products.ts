@@ -14,7 +14,7 @@ export type Product = {
   ingredients: string;
   allergens?: string;
   priceCents: number;
-  /** Counts toward the 100 minimum. Chimichurri does not (still to confirm). */
+  /** Counts toward the 50 minimum. Chimichurri does not (still to confirm). */
   countsTowardMinimum: boolean;
   photo?: ImageSourcePropType;
 };

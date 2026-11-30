@@ -57,24 +57,24 @@ const press = (id: string, times = 1) => {
 describe('store ordering on sample data', () => {
   it('Home shows the upcoming sample order', async () => {
     renderRouter(routes, { initialUrl: '/store' });
-    expect(await screen.findByText('Thu, Dec 3')).toBeTruthy();
+    expect(await screen.findByText('Fri, Dec 4')).toBeTruthy();
     expect(screen.getByText('Confirmed')).toBeTruthy();
     expect(screen.getByText('$240.00')).toBeTruthy();
   });
 
-  it('Products blocks checkout until 100 empanadas, mixed and matched', async () => {
+  it('Products blocks checkout until 50 empanadas, mixed and matched', async () => {
     renderRouter(routes, { initialUrl: '/store/products' });
     await screen.findByText('Our empanadas');
-    expect(screen.getByText('Add 100 more to check out')).toBeTruthy();
-    press('plus-emp-beef', 8); // 48
-    press('plus-emp-chicken', 6); // 36
-    expect(screen.getByText('Add 16 more to check out')).toBeTruthy();
-    // Chimichurri does not count toward the 100.
+    expect(screen.getByText('Add 50 more to check out')).toBeTruthy();
+    press('plus-emp-beef', 5); // 30
+    press('plus-emp-chicken', 3); // 18 -> 48
+    expect(screen.getByText('Add 2 more to check out')).toBeTruthy();
+    // Chimichurri does not count toward the 50.
     press('plus-sauce-chimichurri-8oz');
-    expect(screen.getByText('Add 16 more to check out')).toBeTruthy();
+    expect(screen.getByText('Add 2 more to check out')).toBeTruthy();
     press('minus-sauce-chimichurri-8oz');
-    press('plus-emp-humita', 3); // 18 -> 102
-    expect(screen.getByText('Check out · $204.00')).toBeTruthy();
+    press('plus-emp-humita'); // 6 -> 54
+    expect(screen.getByText('Check out · $108.00')).toBeTruthy();
   });
 
   it('Checkout offers only days 48+ hours away and places the order', async () => {
@@ -87,13 +87,14 @@ describe('store ordering on sample data', () => {
     // Mon 8 AM: Tue Dec 1 opens 27 h away (too soon); Wed Dec 2 (51 h) is the first.
     expect(screen.queryByTestId('day-12-1')).toBeNull();
     expect(screen.getByTestId('day-12-2')).toBeTruthy();
-    // Delivery: only the El Cajon Thursday route.
+    // Delivery: only the East County Friday route.
     press('fulfillment-delivery');
     expect(screen.queryByTestId('day-12-2')).toBeNull();
-    expect(screen.getByTestId('day-12-3')).toBeTruthy();
+    expect(screen.queryByTestId('day-12-3')).toBeNull();
+    expect(screen.getByTestId('day-12-4')).toBeTruthy();
     expect(screen.getByText('Pick a day to place order')).toBeTruthy();
-    press('day-12-3');
-    expect(screen.getByText('Place order · Thu, Dec 3 · $204.00')).toBeTruthy();
+    press('day-12-4');
+    expect(screen.getByText('Place order · Fri, Dec 4 · $204.00')).toBeTruthy();
     await act(async () => press('place-order'));
     expect(app.getPathname()).toBe('/store/order/o-1043');
     expect(screen.getByText('Order #1043')).toBeTruthy();
@@ -114,7 +115,7 @@ describe('store ordering on sample data', () => {
     const app = renderRouter(routes, { initialUrl: '/store/order/o-1042' });
     expect(await screen.findByText('Order #1042')).toBeTruthy();
     expect(screen.getByText('On the way')).toBeTruthy();
-    expect(screen.getByText(/change this order until Tue, Dec 1 at 11:00 AM/)).toBeTruthy();
+    expect(screen.getByText(/change this order until Wed, Dec 2 at 11:00 AM/)).toBeTruthy();
     press('change-order');
     expect(app.getPathname()).toBe('/store/products');
     expect(screen.getByTestId('qty-emp-beef').props.children).toBe(36);
@@ -136,7 +137,7 @@ describe('store ordering on sample data', () => {
   it('Account switches between Dark, Light and Phone setting', async () => {
     renderRouter(routes, { initialUrl: '/store/account' });
     expect(await screen.findByText('My account')).toBeTruthy();
-    expect(screen.getByText('El Cajon area · Thursdays')).toBeTruthy();
+    expect(screen.getByText('East County area · Fridays')).toBeTruthy();
     fireEvent.press(screen.getByText('Light'));
     expect(screen.getByRole('radio', { name: 'Light' }).props.accessibilityState.selected).toBe(
       true,

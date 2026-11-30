@@ -103,7 +103,13 @@ describe('admin on sample data', () => {
     expect(apple.props.accessibilityState.checked).toBe(false);
     fireEvent.press(apple);
     expect(screen.getByTestId('toggle-emp-apple-pie').props.accessibilityState.checked).toBe(true);
-    expect(screen.getAllByText(/order by Tue 11 AM/)).toHaveLength(2);
+    // Route days: Northeast SD Mon, Northwest SD Tue, South Bay Wed, San Diego Thu, East County Fri.
+    expect(screen.getByText(/Northeast SD/)).toBeTruthy();
+    expect(screen.getByText('Monday')).toBeTruthy();
+    expect(screen.getByText(/order by Sat 11 AM/)).toBeTruthy();
+    expect(screen.getByText(/order by Sun 11 AM/)).toBeTruthy();
     expect(screen.getByText(/order by Mon 11 AM/)).toBeTruthy();
+    expect(screen.getByText(/order by Tue 11 AM/)).toBeTruthy();
+    expect(screen.getByText(/order by Wed 11 AM/)).toBeTruthy();
   });
 });

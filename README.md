@@ -6,14 +6,14 @@ Right now the app runs on **sample data**. Real accounts, orders and payments co
 
 ## What's where
 
-| Folder                   | What it holds                                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`               | Screens. `sign-in.tsx`, then one folder per login: `store/`, `rep/`, `admin/`                                                |
-| `src/components/`        | Shared pieces: buttons, cards, icons, the logo, tab bars                                                                     |
-| `src/theme/`             | Approved colors (dark default + light), fonts, corner sizes                                                                  |
-| `src/lib/order-rules.ts` | The wholesale rules (100 minimum, $2 each, 48 hours ahead, route days). Plain functions so the server can use the same rules |
-| `src/data/`              | Sample products and orders                                                                                                   |
-| `assets/`                | Official logo (always on black) and product photos                                                                           |
+| Folder                   | What it holds                                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`               | Screens. `sign-in.tsx`, then one folder per login: `store/`, `rep/`, `admin/`                                               |
+| `src/components/`        | Shared pieces: buttons, cards, icons, the logo, tab bars                                                                    |
+| `src/theme/`             | Approved colors (dark default + light), fonts, corner sizes                                                                 |
+| `src/lib/order-rules.ts` | The wholesale rules (50 minimum, $2 each, 48 hours ahead, route days). Plain functions so the server can use the same rules |
+| `src/data/`              | Sample products and orders                                                                                                  |
+| `assets/`                | Official logo (always on black) and product photos                                                                          |
 
 ## Versions of the app
 

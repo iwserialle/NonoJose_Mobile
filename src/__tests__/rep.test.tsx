@@ -108,7 +108,7 @@ describe('sales rep on sample data', () => {
 
   it('collects payment at a stop and marks it delivered', async () => {
     const app = renderRouter(routes, { initialUrl: '/rep/route' });
-    expect(await screen.findByText('Thursday, Dec 3')).toBeTruthy();
+    expect(await screen.findByText('Friday, Dec 4')).toBeTruthy();
     expect(screen.getByLabelText('$420 To collect')).toBeTruthy();
 
     // Stop 1 was paid by card: just mark it delivered.

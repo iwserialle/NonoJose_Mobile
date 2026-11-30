@@ -13,7 +13,13 @@ import {
 } from '@/data/orders';
 import { PRODUCTS } from '@/data/products';
 import { sameDay, shortDate, weekdayShort } from '@/lib/format';
-import { availableDays, formatCents, meetsMinimum, stillNeeded } from '@/lib/order-rules';
+import {
+  availableDays,
+  formatCents,
+  meetsMinimum,
+  stillNeeded,
+  WHOLESALE_RULES,
+} from '@/lib/order-rules';
 import { useCart } from '@/state/cart';
 import { useOrders } from '@/state/orders';
 import { useTheme } from '@/theme';
@@ -111,7 +117,8 @@ export default function Checkout() {
           </View>
           {!meetsMinimum(count) ? (
             <Body size={13} style={{ color: c.bad }}>
-              Add {stillNeeded(count)} more empanadas to reach the 100 minimum.
+              Add {stillNeeded(count)} more empanadas to reach the {WHOLESALE_RULES.minEmpanadas}{' '}
+              minimum.
             </Body>
           ) : null}
         </Card>

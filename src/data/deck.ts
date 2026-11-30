@@ -74,7 +74,7 @@ export const DECK_SLIDES: DeckSlide[] = [
     heading: 'Simple terms, one price',
     items: [
       { title: '$2', label: 'Per empanada', body: 'One wholesale price across every flavor.' },
-      { title: '100', label: 'Minimum order', body: 'Mix and match any flavors to reach 100.' },
+      { title: '50', label: 'Minimum order', body: 'Mix and match any flavors to reach 50.' },
       {
         title: '2 days',
         label: 'Lead time',
@@ -86,7 +86,7 @@ export const DECK_SLIDES: DeckSlide[] = [
         body: 'Order, pay and schedule pickup or delivery in the Nono José app.',
       },
     ],
-    note: 'Example: a minimum order of 100 empanadas is $200.',
+    note: 'Example: a minimum order of 50 empanadas is $100.',
   },
   {
     id: 'traditional',
@@ -154,7 +154,7 @@ export const DECK_SLIDES: DeckSlide[] = [
       {
         label: '2',
         title: 'Place an order',
-        body: 'Mix and match 100 or more, at least 2 days before you need them.',
+        body: 'Mix and match 50 or more, at least 2 days before you need them.',
       },
       {
         label: '3',

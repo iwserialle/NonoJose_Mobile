@@ -5,7 +5,7 @@
 
 export const WHOLESALE_RULES = {
   pricePerEmpanadaCents: 200,
-  minEmpanadas: 100,
+  minEmpanadas: 50,
   leadTimeHours: 48,
 } as const;
 
