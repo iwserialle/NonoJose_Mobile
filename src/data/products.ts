@@ -20,7 +20,6 @@ export type Product = {
 };
 
 const beef = require('../../assets/photos/beef.jpg');
-const tray = require('../../assets/photos/tray.jpg');
 const chimi = require('../../assets/photos/chimichurri.jpg');
 
 type EmpInput = Pick<
@@ -51,7 +50,6 @@ export const PRODUCTS: Product[] = [
     nameEs: 'Pollo',
     category: 'savory',
     ingredients: 'Chicken breast, onions, red bell peppers.',
-    photo: tray,
   }),
   emp({
     id: 'emp-ham-cheese',
@@ -127,5 +125,8 @@ export const PRODUCTS: Product[] = [
     photo: chimi,
   },
 ];
+
+/** Tray of baked empanadas, used on the Home favorites card. */
+export const TRAY_PHOTO = require('../../assets/photos/tray.jpg');
 
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
