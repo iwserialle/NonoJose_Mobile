@@ -67,6 +67,16 @@ const config: ExpoConfig = {
       },
     ],
     'expo-font',
+    [
+      'expo-image-picker',
+      {
+        cameraPermission:
+          "Nono José uses the camera so your rep can photograph a store's seller's permit and the owner's driver's license.",
+        photosPermission:
+          "Nono José opens your photos so you can choose a picture of a seller's permit or driver's license.",
+        microphonePermission: false,
+      },
+    ],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
 };

@@ -8,7 +8,8 @@ import StoreLayout from '@/app/store/_layout';
 import StoreTabs from '@/app/store/(tabs)/_layout';
 import StoreHome from '@/app/store/(tabs)/index';
 import RepLayout from '@/app/rep/_layout';
-import RepStores from '@/app/rep/index';
+import RepTabs from '@/app/rep/(tabs)/_layout';
+import RepStores from '@/app/rep/(tabs)/index';
 import AdminLayout from '@/app/admin/_layout';
 import AdminDashboard from '@/app/admin/index';
 
@@ -25,7 +26,8 @@ const routes = {
   'store/(tabs)/_layout': StoreTabs,
   'store/(tabs)/index': StoreHome,
   'rep/_layout': RepLayout,
-  'rep/index': RepStores,
+  'rep/(tabs)/_layout': RepTabs,
+  'rep/(tabs)/index': RepStores,
   'admin/_layout': AdminLayout,
   'admin/index': AdminDashboard,
 };

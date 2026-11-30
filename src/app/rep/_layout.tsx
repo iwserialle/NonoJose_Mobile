@@ -1,15 +1,21 @@
-import { RoleTabs } from '@/components/role-tabs';
+import { Stack } from 'expo-router';
 
+import { RoleGate } from '@/components/role-gate';
+import { RepProvider } from '@/state/rep';
+import { useTheme } from '@/theme';
+
+/** Sales Rep login: the four tabs, plus full-screen pages (sign-up, presenting, account). */
 export default function RepLayout() {
+  const { c } = useTheme();
   return (
-    <RoleTabs
-      role="rep"
-      tabs={[
-        { name: 'index', title: 'My stores', icon: 'store' },
-        { name: 'route', title: 'Route', icon: 'route' },
-        { name: 'deck', title: 'Deck', icon: 'deck' },
-        { name: 'account', title: 'Account', icon: 'person' },
-      ]}
-    />
+    <RoleGate role="rep">
+      <RepProvider>
+        <Stack
+          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}
+        >
+          <Stack.Screen name="present" options={{ animation: 'fade' }} />
+        </Stack>
+      </RepProvider>
+    </RoleGate>
   );
 }

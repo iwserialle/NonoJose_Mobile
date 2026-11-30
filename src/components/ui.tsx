@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import {
   Pressable,
   Text,
+  TextInput,
   View,
+  type TextInputProps,
   type StyleProp,
   type TextProps,
   type TextStyle,
@@ -209,5 +211,53 @@ export function IconButton({
     >
       {children}
     </Pressable>
+  );
+}
+
+/** A labeled text box, 48 pt tall, as in the sign-up mockups. */
+export function Field({
+  label,
+  style,
+  ...input
+}: TextInputProps & { label: string; style?: StyleProp<ViewStyle> }) {
+  const { c, fonts, radius } = useTheme();
+  return (
+    <View style={[{ gap: 6 }, style]}>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: c.muted }}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={c.muted}
+        {...input}
+        style={{
+          height: 48,
+          borderRadius: radius.sm,
+          borderWidth: 1,
+          borderColor: c.line,
+          backgroundColor: c.card,
+          color: c.text,
+          paddingHorizontal: 14,
+          fontSize: 16,
+          fontFamily: fonts.body,
+        }}
+      />
+    </View>
+  );
+}
+
+/** Outlined status pill ("Active", "Paid", "Collect $200"). */
+export function Pill({ text, color }: { text: string; color: string }) {
+  const { fonts } = useTheme();
+  return (
+    <View
+      style={{
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 20,
+        borderWidth: 1.5,
+        borderColor: color,
+      }}
+    >
+      <Text style={{ fontFamily: fonts.bold, fontSize: 12, color }}>{text}</Text>
+    </View>
   );
 }
