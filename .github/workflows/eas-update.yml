@@ -1,0 +1,53 @@
+name: EAS update
+
+# Started by hand from the Actions tab. Sends the JavaScript on the chosen branch
+# to installed builds on that channel, with no new build or TestFlight upload.
+# Changes that touch native code (new native packages, permissions, icons) still
+# need the "EAS build" workflow; those builds will not take this update.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel (test = Nono José Test app, production = store app)
+        type: choice
+        options: [test, production]
+        default: test
+      message:
+        description: What changed (shown in the Expo dashboard)
+        type: string
+        required: true
+
+concurrency:
+  group: eas-update-${{ inputs.channel }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Must match the build profile so the runtime fingerprint matches its builds.
+      APP_VARIANT: ${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci --no-audit --no-fund
+      - env:
+          MESSAGE: ${{ inputs.message }}
+        run: >-
+          eas update
+          --channel ${{ inputs.channel }}
+          --environment ${{ inputs.channel == 'production' && 'production' || 'preview' }}
+          --platform ios
+          --message "$MESSAGE"
+          --non-interactive
