@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Body, Button, Card, Heading, Label } from '@/components/ui';
 import { ROLE_HOME, useSession, type Role } from '@/state/session';
 import { LOGO_BLACK } from '@/theme/colors';
+import { SHOW_TEST_LOGINS } from '@/lib/variant';
 import { useTheme } from '@/theme';
 
 const logo = require('../../assets/images/logo.jpg');
@@ -122,22 +123,24 @@ export default function SignIn() {
             </Body>
           ) : null}
 
-          {/* Sample logins for testing on sample data. Removed when real sign-in arrives. */}
-          <Card tone="card2" style={{ padding: 14, gap: 10 }}>
-            <Label>Test logins (sample data)</Label>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              {TEST_LOGINS.map((t) => (
-                <Button
-                  key={t.role}
-                  testID={`test-login-${t.role}`}
-                  title={t.title}
-                  variant="outline"
-                  onPress={() => enter(t.role)}
-                  style={{ flex: 1, minHeight: 44, paddingHorizontal: 6 }}
-                />
-              ))}
-            </View>
-          </Card>
+          {/* Sample logins for testing on sample data. Never shown in the production app. */}
+          {SHOW_TEST_LOGINS ? (
+            <Card tone="card2" style={{ padding: 14, gap: 10 }}>
+              <Label>Test logins (sample data)</Label>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {TEST_LOGINS.map((t) => (
+                  <Button
+                    key={t.role}
+                    testID={`test-login-${t.role}`}
+                    title={t.title}
+                    variant="outline"
+                    onPress={() => enter(t.role)}
+                    style={{ flex: 1, minHeight: 44, paddingHorizontal: 6 }}
+                  />
+                ))}
+              </View>
+            </Card>
+          ) : null}
         </View>
 
         <Body
