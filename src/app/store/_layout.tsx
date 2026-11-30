@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 
 import { RoleGate } from '@/components/role-gate';
 import { CartProvider } from '@/state/cart';
+import { NoticesProvider } from '@/state/notices';
 import { OrdersProvider } from '@/state/orders';
 import { useTheme } from '@/theme';
 
@@ -11,11 +12,16 @@ export default function StoreLayout() {
   return (
     <RoleGate role="store">
       <OrdersProvider>
-        <CartProvider>
-          <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}
-          />
-        </CartProvider>
+        <NoticesProvider>
+          <CartProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: c.background },
+              }}
+            />
+          </CartProvider>
+        </NoticesProvider>
       </OrdersProvider>
     </RoleGate>
   );

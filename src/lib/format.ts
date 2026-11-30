@@ -5,3 +5,10 @@ const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'
 export const shortDate = (d: Date) => `${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}`;
 export const weekdayShort = (d: Date) => WD[d.getDay()];
 export const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
+/** "11:00 AM" */
+export const clockTime = (d: Date) => {
+  const h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${h % 12 || 12}:${m} ${h < 12 ? 'AM' : 'PM'}`;
+};

@@ -42,56 +42,57 @@ export function earliestReady(now: Date, rules: Pick<Rules, 'leadTimeHours'> = W
   return new Date(now.getTime() + rules.leadTimeHours * 3600 * 1000);
 }
 
-/** Parkway Plaza food court hours: Mon–Sat 11 AM–8 PM, Sun 11 AM–6 PM. */
-export function pickupCloseHour(weekday: number) {
-  return weekday === 0 ? 18 : 20;
+/** Opening hour at Parkway Plaza (Mon–Sat 11–8, Sun 11–6); deliveries start then too. */
+export const OPEN_HOUR = 11;
+
+/**
+ * Last moment to place, change or cancel an order for `day`: 48 hours before
+ * that day opens at 11 AM. Example: Thursday's order is due by Tuesday 11 AM.
+ */
+export function orderDeadline(day: Date, rules: Pick<Rules, 'leadTimeHours'> = WHOLESALE_RULES) {
+  const open = new Date(day.getFullYear(), day.getMonth(), day.getDate(), OPEN_HOUR);
+  return new Date(open.getTime() - rules.leadTimeHours * 3600 * 1000);
+}
+
+/** True when `day` can still be chosen (or an order for it changed) at `now`. */
+export function isDayAllowed(
+  day: Date,
+  now: Date,
+  opts: { weekdays?: number[]; rules?: Pick<Rules, 'leadTimeHours'> } = {},
+) {
+  const { weekdays, rules = WHOLESALE_RULES } = opts;
+  if (weekdays && !weekdays.includes(day.getDay())) return false;
+  return now.getTime() < orderDeadline(day, rules).getTime();
 }
 
 /**
  * Days (at local midnight) to offer for pickup or delivery: the next `count`
- * days whose closing time is at least the lead time away from `now`.
- * For delivery, pass the area's route weekdays (0 = Sunday).
+ * days still open for ordering. For delivery, pass the area's route weekdays
+ * (0 = Sunday).
  */
 export function availableDays(
   now: Date,
-  opts: {
-    count?: number;
-    weekdays?: number[];
-    closeHour?: (weekday: number) => number;
-    rules?: Pick<Rules, 'leadTimeHours'>;
-  } = {},
+  opts: { count?: number; weekdays?: number[]; rules?: Pick<Rules, 'leadTimeHours'> } = {},
 ): Date[] {
-  const { count = 5, weekdays, closeHour = pickupCloseHour, rules = WHOLESALE_RULES } = opts;
-  const earliest = earliestReady(now, rules).getTime();
+  const { count = 5, ...rest } = opts;
   const out: Date[] = [];
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   for (let i = 0; i < 90 && out.length < count; i++) {
-    const wd = day.getDay();
-    const close = new Date(day);
-    close.setHours(closeHour(wd), 0, 0, 0);
-    const onRoute = !weekdays || weekdays.includes(wd);
-    if (onRoute && close.getTime() >= earliest) out.push(new Date(day));
+    if (isDayAllowed(day, now, rest)) out.push(new Date(day));
     day.setDate(day.getDate() + 1);
   }
   return out;
 }
 
-/** True when `day` can still be chosen for an order placed at `now`. */
-export function isDayAllowed(
-  day: Date,
-  now: Date,
-  opts: {
-    weekdays?: number[];
-    closeHour?: (weekday: number) => number;
-    rules?: Pick<Rules, 'leadTimeHours'>;
-  } = {},
-) {
-  const { weekdays, closeHour = pickupCloseHour, rules = WHOLESALE_RULES } = opts;
-  if (weekdays && !weekdays.includes(day.getDay())) return false;
-  const close = new Date(day.getFullYear(), day.getMonth(), day.getDate(), closeHour(day.getDay()));
-  return close.getTime() >= earliestReady(now, rules).getTime();
-}
-
 export function formatCents(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
+}
+
+/** An order can be changed or canceled until its order deadline. */
+export function canChange(
+  day: Date,
+  now: Date,
+  rules: Pick<Rules, 'leadTimeHours'> = WHOLESALE_RULES,
+) {
+  return isDayAllowed(day, now, { rules });
 }

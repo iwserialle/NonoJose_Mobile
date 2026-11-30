@@ -3,14 +3,16 @@ import { Pressable, View } from 'react-native';
 
 import { Body, Button, Card, Label } from '@/components/ui';
 import { useSession } from '@/state/session';
-import { setScheme, useTheme, type Scheme } from '@/theme';
+import { setScheme, useSchemePref, useTheme, type SchemePref } from '@/theme';
 
-/** Dark/Light switch, shown on each login's account screen. */
+/** Dark / Light / Phone setting switch, shown on each login's account screen. */
 export function ThemeSwitch() {
-  const { c, scheme, fonts, radius } = useTheme();
-  const options: { key: Scheme; title: string }[] = [
+  const { c, fonts, radius } = useTheme();
+  const pref = useSchemePref();
+  const options: { key: SchemePref; title: string }[] = [
     { key: 'dark', title: 'Dark' },
     { key: 'light', title: 'Light' },
+    { key: 'system', title: 'Phone setting' },
   ];
   return (
     <View style={{ gap: 8 }}>
@@ -25,7 +27,7 @@ export function ThemeSwitch() {
         }}
       >
         {options.map((o) => {
-          const on = o.key === scheme;
+          const on = o.key === pref;
           return (
             <Pressable
               key={o.key}
@@ -42,11 +44,8 @@ export function ThemeSwitch() {
               }}
             >
               <Body
-                weight={on ? 'bold' : 'semibold'}
-                style={{
-                  color: on ? c.buttonText : c.text,
-                  fontFamily: on ? fonts.bold : fonts.semibold,
-                }}
+                size={14}
+                style={{ color: on ? c.buttonText : c.text, fontFamily: fonts.semibold }}
               >
                 {o.title}
               </Body>
@@ -58,7 +57,12 @@ export function ThemeSwitch() {
   );
 }
 
-/** Who is signed in, the theme switch, and Sign out. */
+export function signOutAndLeave(signOut: () => void) {
+  signOut();
+  router.replace('/sign-in');
+}
+
+/** Who is signed in, the theme switch, and Sign out (Sales Rep and Admin). */
 export function AccountBasics() {
   const { user, signOut } = useSession();
   return (
@@ -72,14 +76,7 @@ export function AccountBasics() {
         </Body>
       </Card>
       <ThemeSwitch />
-      <Button
-        variant="outline"
-        title="Sign out"
-        onPress={() => {
-          signOut();
-          router.replace('/sign-in');
-        }}
-      />
+      <Button variant="outline" title="Sign out" onPress={() => signOutAndLeave(signOut)} />
     </View>
   );
 }
