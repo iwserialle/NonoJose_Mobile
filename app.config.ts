@@ -29,7 +29,7 @@ const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || PROJECT_ID;
 const config: ExpoConfig = {
   name,
   slug: 'nono-jose',
-  owner: 'serialle',
+  owner: 'nono-jose',
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
