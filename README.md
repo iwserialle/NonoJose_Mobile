@@ -33,9 +33,11 @@ App IDs are `com.nonojose.wholesale` (plus `.test` / `.dev`), named for Nono Jos
 
 ## First-time setup (once, before the first TestFlight build)
 
-1. Create the Expo project `nono-jose` under the `serialle` Expo account (`npx eas-cli@latest init`), and add its project ID as the Expo environment variable `EAS_PROJECT_ID`.
+1. Create the Expo project `nono-jose` under the `serialle` Expo account (`npx eas-cli@latest init`). It prints the project ID (it is not a secret). Paste it into `PROJECT_ID` in `app.config.ts` and merge that change, so builds on GitHub and on Expo's servers both find it. Until then, a repository variable `EAS_PROJECT_ID` (GitHub, Settings, Secrets and variables, Actions, Variables) works for the GitHub buttons; the buttons stop early with a clear message if neither is set.
 2. Add an Expo access token to this repo's GitHub secrets as **`EXPO_TOKEN`**.
 3. Run the first iOS build once from a computer (`npx eas-cli@latest build --profile test --platform ios`) so it can create the Apple signing certificates. After that, use the **EAS build** button.
+
+The **test logins** on the sign-in screen show only in the Dev and Test apps. The production app (and a web build made with `APP_VARIANT=production`) hides them.
 
 Secrets only ever go in GitHub, Expo or Supabase settings, never in a file or a chat.
 

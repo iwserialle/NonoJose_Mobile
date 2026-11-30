@@ -31,6 +31,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Same variant the EAS build profile sets, so the checks below see the same app.
+      APP_VARIANT: ${{ inputs.profile }}
+      # Optional stand-in until PROJECT_ID is filled in app.config.ts (repository variable).
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,6 +47,10 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci --no-audit --no-fund
+      - name: Check the Expo project ID is set
+        run: |
+          npx expo config --type public --json > /tmp/expo-config.json
+          node -e "const c=require('/tmp/expo-config.json'); if(!c.extra?.eas?.projectId){console.error('::error::No Expo project ID. Paste it into PROJECT_ID in app.config.ts (see README, First-time setup).'); process.exit(1)} console.log('Expo project', c.extra.eas.projectId, 'variant', c.extra.variant)"
       - run: >-
           eas build
           --profile ${{ inputs.profile }}

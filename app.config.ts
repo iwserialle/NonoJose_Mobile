@@ -18,9 +18,13 @@ const variants: Record<Variant, { name: string; id: string }> = {
 
 const { name, id } = variants[variant];
 
-// Filled in once the Expo project exists (see README, "First-time setup").
-// Until then the app runs without over-the-air updates.
-const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID ?? '';
+// The Expo project ID (not a secret). Paste it here once the Expo project exists
+// (README, "First-time setup"): EAS reads this file on its own build servers too,
+// where environment variables from GitHub or PowerShell don't reach. Until then an
+// EAS_PROJECT_ID environment variable can supply it, and without either the app
+// runs without over-the-air updates.
+const PROJECT_ID = '';
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || PROJECT_ID;
 
 const config: ExpoConfig = {
   name,
@@ -34,12 +38,9 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'automatic',
   backgroundColor: '#090909',
   runtimeVersion: { policy: 'fingerprint' },
-  ...(EAS_PROJECT_ID
-    ? {
-        updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
-        extra: { eas: { projectId: EAS_PROJECT_ID } },
-      }
-    : {}),
+  // The app reads `variant` to hide test-only things (like the test logins) in production.
+  extra: { variant, ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}) },
+  ...(EAS_PROJECT_ID ? { updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` } } : {}),
   ios: {
     bundleIdentifier: id,
     supportsTablet: true,
