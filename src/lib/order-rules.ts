@@ -85,7 +85,8 @@ export function availableDays(
 }
 
 export function formatCents(cents: number) {
-  return `$${(cents / 100).toFixed(2)}`;
+  const [whole, part] = (cents / 100).toFixed(2).split('.');
+  return `$${Number(whole).toLocaleString('en-US')}.${part}`;
 }
 
 /** An order can be changed or canceled until its order deadline. */

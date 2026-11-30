@@ -33,6 +33,7 @@ describe('wholesale order rules', () => {
   it('prices every empanada at $2.00', () => {
     expect(subtotalCents([{ productId: 'beef', qty: 108 }], products)).toBe(21600);
     expect(formatCents(21600)).toBe('$216.00');
+    expect(formatCents(984000)).toBe('$9,840.00');
   });
 
   it('never offers a day less than 48 hours before it opens at 11 AM', () => {
