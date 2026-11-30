@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { Screen } from '@/components/screen';
 import { Body, Button, Card, Heading, IconButton, Label, Logo } from '@/components/ui';
-import { STATUS_LABEL } from '@/data/orders';
+import { SAMPLE_STORE, STATUS_LABEL } from '@/data/orders';
 import { PRODUCTS, productById, TRAY_PHOTO } from '@/data/products';
 import { shortDate } from '@/lib/format';
 import { empanadaCount, formatCents, WHOLESALE_RULES } from '@/lib/order-rules';
@@ -122,7 +122,7 @@ export default function StoreHome() {
                 />
                 <Body muted size={14}>
                   {next.fulfillment === 'delivery'
-                    ? "Delivery on your rep's El Cajon route"
+                    ? `Delivery on your rep's ${SAMPLE_STORE.area} route`
                     : 'Pickup at Parkway Plaza'}
                 </Body>
               </View>

@@ -6,7 +6,7 @@ import { formatCents, meetsMinimum, stillNeeded, WHOLESALE_RULES } from '@/lib/o
 import { useCart } from '@/state/cart';
 import { useTheme } from '@/theme';
 
-/** Bottom bar on Products: progress toward the 100 minimum and the checkout button. */
+/** Bottom bar on Products: progress toward the minimum and the checkout button. */
 export function OrderBar() {
   const { c } = useTheme();
   const { count, subtotal } = useCart();

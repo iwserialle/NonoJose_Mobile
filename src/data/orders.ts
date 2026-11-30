@@ -34,10 +34,10 @@ export const SAMPLE_STORE = {
   name: 'Café Parkway (sample)',
   address: '[Store address], El Cajon, CA',
   repName: 'Marco Díaz (sample)',
-  area: 'El Cajon',
-  routeDayName: 'Thursdays',
-  /** Weekdays the rep delivers to this area (0 = Sunday). Sample: Thursdays. */
-  routeWeekdays: [4],
+  area: 'East County',
+  routeDayName: 'Fridays',
+  /** Weekdays the rep delivers to this area (0 = Sunday). East County: Fridays. */
+  routeWeekdays: [5],
   /** Admin turns "pay on delivery / at pickup" on per store. */
   payLaterAllowed: true,
 };
@@ -57,7 +57,7 @@ export const SAMPLE_ORDERS: Order[] = [
       { productId: 'emp-spinach', qty: 24 },
     ],
     fulfillment: 'delivery',
-    date: day(2026, 12, 3),
+    date: day(2026, 12, 4),
     status: 'confirmed',
     payment: 'card',
     paid: true,

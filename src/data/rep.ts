@@ -14,8 +14,8 @@ export type RepStore = {
   ownerEmail?: string;
 };
 
-export const REP_AREA = 'El Cajon';
-export const REP_ROUTE_WEEKDAYS = [4]; // Thursdays
+export const REP_AREA = 'East County';
+export const REP_ROUTE_WEEKDAYS = [5]; // Fridays
 
 export const SAMPLE_REP_STORES: RepStore[] = [
   { id: 'st-1', name: 'Sample Café', city: 'El Cajon', lastOrderDays: 5, lastLogin: 'today' },
