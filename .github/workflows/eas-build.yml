@@ -1,0 +1,51 @@
+name: EAS build
+
+# Started by hand from the Actions tab. The runner only hands the job to EAS
+# and exits (--no-wait), so each run uses about a minute of Actions time.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile
+        type: choice
+        options: [test, production]
+        default: test
+      platform:
+        description: Platform
+        type: choice
+        options: [ios, android, all]
+        default: ios
+      submit:
+        description: Upload to TestFlight / Play when the build finishes
+        type: boolean
+        default: true
+
+concurrency:
+  group: eas-build-${{ inputs.profile }}-${{ inputs.platform }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci --no-audit --no-fund
+      - run: >-
+          eas build
+          --profile ${{ inputs.profile }}
+          --platform ${{ inputs.platform }}
+          --non-interactive
+          --no-wait
+          ${{ inputs.submit && '--auto-submit' || '' }}
