@@ -14,7 +14,13 @@ export type IconName =
   | 'deck'
   | 'chart'
   | 'list'
-  | 'settings';
+  | 'settings'
+  | 'plus'
+  | 'camera'
+  | 'pin'
+  | 'close'
+  | 'check'
+  | 'next';
 
 export function Icon({
   name,
@@ -104,6 +110,22 @@ export function Icon({
           />
         </>
       )}
+      {name === 'plus' && <Path {...p} d="M12 5v14M5 12h14" />}
+      {name === 'camera' && (
+        <>
+          <Path {...p} d="M4 8h3l2-3h6l2 3h3v11H4z" />
+          <Circle {...p} cx={12} cy={13} r={4} />
+        </>
+      )}
+      {name === 'pin' && (
+        <>
+          <Path {...p} d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" />
+          <Circle {...p} cx={12} cy={9} r={2.5} />
+        </>
+      )}
+      {name === 'close' && <Path {...p} d="M6 6l12 12M18 6L6 18" />}
+      {name === 'check' && <Path {...p} d="M5 12l5 5 9-10" />}
+      {name === 'next' && <Path {...p} d="M9 5l7 7-7 7" />}
     </Svg>
   );
 }

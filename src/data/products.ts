@@ -128,5 +128,7 @@ export const PRODUCTS: Product[] = [
 
 /** Tray of baked empanadas, used on the Home favorites card. */
 export const TRAY_PHOTO = require('../../assets/photos/tray.jpg');
+export const BEEF_PHOTO = beef;
+export const CHIMICHURRI_PHOTO = chimi;
 
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);

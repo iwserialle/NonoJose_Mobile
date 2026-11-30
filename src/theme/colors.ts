@@ -48,6 +48,8 @@ export const fonts = {
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
   label: 'Cinzel_700Bold',
+  /** Dancing Script, only for the deck's "Made to be shared." line. */
+  script: 'DancingScript_700Bold',
 } as const;
 
 export const radius = { sm: 12, md: 14, lg: 16, xl: 20 } as const;

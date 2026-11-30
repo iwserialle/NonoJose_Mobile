@@ -3,6 +3,10 @@ const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'
 
 /** "Thu, Dec 4" */
 export const shortDate = (d: Date) => `${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}`;
+const WD_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Thursday, Dec 3" */
+export const longDate = (d: Date) => `${WD_LONG[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()}`;
 export const weekdayShort = (d: Date) => WD[d.getDay()];
 export const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 

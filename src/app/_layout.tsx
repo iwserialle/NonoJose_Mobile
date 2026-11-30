@@ -1,4 +1,5 @@
 import { Cinzel_700Bold } from '@expo-google-fonts/cinzel';
+import { DancingScript_700Bold } from '@expo-google-fonts/dancing-script';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -31,6 +32,7 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
     Cinzel_700Bold,
+    DancingScript_700Bold,
   });
 
   useEffect(() => {
