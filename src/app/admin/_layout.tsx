@@ -1,18 +1,15 @@
-import { RoleTabs } from '@/components/role-tabs';
+import { AdminShell } from '@/components/admin';
+import { RoleGate } from '@/components/role-gate';
+import { AdminProvider } from '@/state/admin';
 
 // Admin is built for a laptop browser first (same app, web version). On a
-// phone it uses the same tabs.
+// narrow screen the side menu becomes a strip along the top.
 export default function AdminLayout() {
   return (
-    <RoleTabs
-      role="admin"
-      tabs={[
-        { name: 'index', title: 'Dashboard', icon: 'chart' },
-        { name: 'production', title: 'Production', icon: 'list' },
-        { name: 'orders', title: 'Orders', icon: 'truck' },
-        { name: 'stores', title: 'Stores & reps', icon: 'store' },
-        { name: 'settings', title: 'Products & areas', icon: 'settings' },
-      ]}
-    />
+    <RoleGate role="admin">
+      <AdminProvider>
+        <AdminShell />
+      </AdminProvider>
+    </RoleGate>
   );
 }
