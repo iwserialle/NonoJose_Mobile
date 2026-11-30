@@ -5,7 +5,8 @@ import RootLayout from '@/app/_layout';
 import Index from '@/app/index';
 import SignIn from '@/app/sign-in';
 import StoreLayout from '@/app/store/_layout';
-import StoreHome from '@/app/store/index';
+import StoreTabs from '@/app/store/(tabs)/_layout';
+import StoreHome from '@/app/store/(tabs)/index';
 import RepLayout from '@/app/rep/_layout';
 import RepStores from '@/app/rep/index';
 import AdminLayout from '@/app/admin/_layout';
@@ -21,7 +22,8 @@ const routes = {
   index: Index,
   'sign-in': SignIn,
   'store/_layout': StoreLayout,
-  'store/index': StoreHome,
+  'store/(tabs)/_layout': StoreTabs,
+  'store/(tabs)/index': StoreHome,
   'rep/_layout': RepLayout,
   'rep/index': RepStores,
   'admin/_layout': AdminLayout,
@@ -36,7 +38,7 @@ describe('sign in and role homes', () => {
   });
 
   it.each([
-    ['store', '/store', 'Home'],
+    ['store', '/store', 'Start new order'],
     ['rep', '/rep', 'My stores'],
     ['admin', '/admin', 'Dashboard'],
   ])('a %s test login opens its own home', async (role, path, heading) => {

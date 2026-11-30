@@ -10,7 +10,16 @@ import { useTheme } from '@/theme';
 export type TabSpec = { name: string; title: string; icon: IconName; hidden?: boolean };
 
 /** The bottom tab bar from the mockups: card color, hairline top, teal when active. */
-export function RoleTabs({ role, tabs }: { role: Role; tabs: TabSpec[] }) {
+/** Pass `gate={false}` when a parent layout already checks the login. */
+export function RoleTabs({
+  role,
+  tabs,
+  gate = true,
+}: {
+  role: Role;
+  tabs: TabSpec[];
+  gate?: boolean;
+}) {
   const { c, fonts } = useTheme();
   const screenOptions: ComponentProps<typeof Tabs>['screenOptions'] = {
     headerShown: false,
@@ -26,21 +35,20 @@ export function RoleTabs({ role, tabs }: { role: Role; tabs: TabSpec[] }) {
     },
     tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
   };
-  return (
-    <RoleGate role={role}>
-      <Tabs screenOptions={screenOptions}>
-        {tabs.map((t) => (
-          <Tabs.Screen
-            key={t.name}
-            name={t.name}
-            options={{
-              title: t.title,
-              href: t.hidden ? null : undefined,
-              tabBarIcon: ({ color }) => <Icon name={t.icon} color={String(color)} />,
-            }}
-          />
-        ))}
-      </Tabs>
-    </RoleGate>
+  const tabsEl = (
+    <Tabs screenOptions={screenOptions}>
+      {tabs.map((t) => (
+        <Tabs.Screen
+          key={t.name}
+          name={t.name}
+          options={{
+            title: t.title,
+            href: t.hidden ? null : undefined,
+            tabBarIcon: ({ color }) => <Icon name={t.icon} color={String(color)} />,
+          }}
+        />
+      ))}
+    </Tabs>
   );
+  return gate ? <RoleGate role={role}>{tabsEl}</RoleGate> : tabsEl;
 }

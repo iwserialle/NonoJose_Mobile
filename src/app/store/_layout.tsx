@@ -1,15 +1,22 @@
-import { RoleTabs } from '@/components/role-tabs';
+import { Stack } from 'expo-router';
 
+import { RoleGate } from '@/components/role-gate';
+import { CartProvider } from '@/state/cart';
+import { OrdersProvider } from '@/state/orders';
+import { useTheme } from '@/theme';
+
+/** Store login: the tab screens, plus full-screen pages (flavor detail, checkout). */
 export default function StoreLayout() {
+  const { c } = useTheme();
   return (
-    <RoleTabs
-      role="store"
-      tabs={[
-        { name: 'index', title: 'Home', icon: 'home' },
-        { name: 'products', title: 'Products', icon: 'grid' },
-        { name: 'orders', title: 'Orders', icon: 'receipt' },
-        { name: 'account', title: 'Account', icon: 'person' },
-      ]}
-    />
+    <RoleGate role="store">
+      <OrdersProvider>
+        <CartProvider>
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}
+          />
+        </CartProvider>
+      </OrdersProvider>
+    </RoleGate>
   );
 }
