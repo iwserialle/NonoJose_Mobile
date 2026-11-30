@@ -1,9 +1,11 @@
 import {
   availableDays,
+  canChange,
   empanadaCount,
   formatCents,
   isDayAllowed,
   meetsMinimum,
+  orderDeadline,
   stillNeeded,
   subtotalCents,
 } from '@/lib/order-rules';
@@ -33,11 +35,11 @@ describe('wholesale order rules', () => {
     expect(formatCents(21600)).toBe('$216.00');
   });
 
-  it('never offers a pickup day less than 48 hours away', () => {
-    // Sat Nov 28 2026, 10 AM. Sun 29 closes 6 PM (32 h): too soon. Mon 30 closes 8 PM (58 h): OK.
+  it('never offers a day less than 48 hours before it opens at 11 AM', () => {
+    // Sat Nov 28 2026, 10 AM. Sun 29 opens 11 AM (25 h away): too soon. Mon 30 (49 h): OK.
     const now = new Date(2026, 10, 28, 10, 0);
     expect(availableDays(now, { count: 3 }).map((d) => d.getDate())).toEqual([30, 1, 2]);
-    // Mon Nov 30, 9 PM: Wed Dec 2 closes 8 PM, 47 h away, so the first day is Thu Dec 3.
+    // Mon Nov 30, 9 PM: Wed Dec 2 opens 38 h away, so the first day is Thu Dec 3.
     const late = availableDays(new Date(2026, 10, 30, 21, 0), { count: 1 });
     expect(late[0].getDate()).toBe(3);
     expect(isDayAllowed(new Date(2026, 11, 2), new Date(2026, 10, 30, 21, 0))).toBe(false);
@@ -49,5 +51,15 @@ describe('wholesale order rules', () => {
     expect(days.map((d) => d.getDay())).toEqual([4, 4]);
     expect(days[0].getDate()).toBe(3);
     expect(isDayAllowed(new Date(2026, 11, 2), now, { weekdays: [4] })).toBe(false);
+  });
+});
+
+describe('changing an order', () => {
+  it('allows changes until 48 hours before the day opens at 11 AM', () => {
+    const thu = new Date(2026, 11, 3);
+    const deadline = orderDeadline(thu);
+    expect(deadline).toEqual(new Date(2026, 11, 1, 11, 0));
+    expect(canChange(thu, new Date(2026, 11, 1, 10, 59))).toBe(true);
+    expect(canChange(thu, new Date(2026, 11, 1, 11, 0))).toBe(false);
   });
 });

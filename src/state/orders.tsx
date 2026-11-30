@@ -9,6 +9,9 @@ type Orders = {
   /** Finished or canceled orders, newest first. */
   previous: Order[];
   place: (o: Omit<Order, 'id' | 'number' | 'status' | 'placedAt'>) => Order;
+  /** Changes an order that has not been prepared yet (Change order). */
+  update: (id: string, changes: Partial<Omit<Order, 'id' | 'number'>>) => void;
+  byId: (id: string) => Order | undefined;
 };
 
 const OrdersContext = createContext<Orders | null>(null);
@@ -46,6 +49,9 @@ export function OrdersProvider({
         setOrders((prev) => [...prev, order]);
         return order;
       },
+      update: (id, changes) =>
+        setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...changes } : o))),
+      byId: (id) => orders.find((o) => o.id === id),
     };
   }, [orders]);
   return <OrdersContext.Provider value={value}>{children}</OrdersContext.Provider>;

@@ -22,11 +22,13 @@ import { useTheme } from '@/theme';
 export default function Checkout() {
   const { c, fonts, radius } = useTheme();
   const insets = useSafeAreaInsets();
-  const { lines, count, subtotal, clear } = useCart();
-  const { place } = useOrders();
-  const [fulfillment, setFulfillment] = useState<FulfillmentType>('pickup');
-  const [payment, setPayment] = useState<PaymentOption>('card');
-  const [picked, setPicked] = useState<Date | null>(null);
+  const { lines, count, subtotal, clear, editingOrderId } = useCart();
+  const { place, update, byId } = useOrders();
+  // Change order starts from the order's own choices.
+  const editing = editingOrderId ? byId(editingOrderId) : undefined;
+  const [fulfillment, setFulfillment] = useState<FulfillmentType>(editing?.fulfillment ?? 'pickup');
+  const [payment, setPayment] = useState<PaymentOption>(editing?.payment ?? 'card');
+  const [picked, setPicked] = useState<Date | null>(editing?.date ?? null);
   const [now] = useState(() => new Date());
 
   const days = useMemo(
@@ -48,16 +50,18 @@ export default function Checkout() {
 
   const placeOrder = () => {
     if (!ok || !day) return;
-    const order = place({
+    const details = {
       lines,
       fulfillment,
       date: day,
       payment,
       paid: payment === 'card',
       totalCents: subtotal,
-    });
+    };
+    const id = editing ? editing.id : place(details).id;
+    if (editing) update(editing.id, details);
     clear();
-    router.replace(`/store/order/${order.id}`);
+    router.replace(`/store/order/${id}`);
   };
 
   return (
@@ -80,7 +84,7 @@ export default function Checkout() {
         >
           <Icon name="back" size={22} color={c.text} strokeWidth={2} />
         </Pressable>
-        <Heading size={26}>Review &amp; pay</Heading>
+        <Heading size={26}>{editing ? `Change order #${editing.number}` : 'Review & pay'}</Heading>
       </View>
 
       <ScrollView
@@ -272,7 +276,7 @@ export default function Checkout() {
             !meetsMinimum(count)
               ? `Add ${stillNeeded(count)} more to place order`
               : day
-                ? `Place order · ${shortDate(day)} · ${formatCents(subtotal)}`
+                ? `${editing ? 'Save changes' : 'Place order'} · ${shortDate(day)} · ${formatCents(subtotal)}`
                 : 'Pick a day to place order'
           }
           onPress={placeOrder}

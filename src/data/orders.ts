@@ -32,7 +32,10 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 /** The signed-in sample store: its delivery area, route day and payment setting. */
 export const SAMPLE_STORE = {
   name: 'Café Parkway (sample)',
+  address: '[Store address], El Cajon, CA',
+  repName: 'Marco Díaz (sample)',
   area: 'El Cajon',
+  routeDayName: 'Thursdays',
   /** Weekdays the rep delivers to this area (0 = Sunday). Sample: Thursdays. */
   routeWeekdays: [4],
   /** Admin turns "pay on delivery / at pickup" on per store. */
@@ -78,4 +81,53 @@ export const SAMPLE_ORDERS: Order[] = [
     totalCents: 24000,
     placedAt: day(2026, 11, 17),
   },
+  ...[
+    [
+      2026,
+      11,
+      6,
+      'delivery',
+      [
+        ['emp-beef', 48],
+        ['emp-chicken', 48],
+        ['emp-caprese', 24],
+      ],
+    ],
+    [
+      2026,
+      10,
+      25,
+      'pickup',
+      [
+        ['emp-beef', 40],
+        ['emp-chicken', 40],
+        ['emp-fugazzetta', 20],
+      ],
+    ],
+    [
+      2026,
+      10,
+      9,
+      'delivery',
+      [
+        ['emp-beef', 50],
+        ['emp-chicken', 50],
+      ],
+    ],
+  ].map(([y, m, d, f, ls], i): Order => {
+    const lines = (ls as [string, number][]).map(([productId, qty]) => ({ productId, qty }));
+    const total = lines.reduce((t, l) => t + l.qty * 200, 0);
+    return {
+      id: `o-10${28 - i * 4}`,
+      number: `10${28 - i * 4}`,
+      lines,
+      fulfillment: f as FulfillmentType,
+      date: day(y as number, m as number, d as number),
+      status: 'completed',
+      payment: 'card',
+      paid: true,
+      totalCents: total,
+      placedAt: day(y as number, m as number, (d as number) - 3),
+    };
+  }),
 ];

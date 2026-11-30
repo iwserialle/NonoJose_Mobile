@@ -10,6 +10,7 @@ import { PRODUCTS, productById, TRAY_PHOTO } from '@/data/products';
 import { shortDate } from '@/lib/format';
 import { empanadaCount, formatCents, WHOLESALE_RULES } from '@/lib/order-rules';
 import { useCart } from '@/state/cart';
+import { useNotices } from '@/state/notices';
 import { useOrders } from '@/state/orders';
 import { useSession } from '@/state/session';
 import { useTheme } from '@/theme';
@@ -22,6 +23,7 @@ export default function StoreHome() {
   const { user } = useSession();
   const { upcoming, orders } = useOrders();
   const { replaceAll } = useCart();
+  const { unread } = useNotices();
   const next = upcoming[0];
   const last = [...orders].sort((a, b) => b.placedAt.getTime() - a.placedAt.getTime())[0];
   const flavors = (o: typeof next) =>
@@ -39,19 +41,24 @@ export default function StoreHome() {
             {user?.storeName}
           </Heading>
         </View>
-        <IconButton label="Notifications" onPress={() => router.push('/store/notifications')}>
+        <IconButton
+          label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+          onPress={() => router.push('/store/notifications')}
+        >
           <Icon name="bell" size={22} color={c.text} />
-          <View
-            style={{
-              position: 'absolute',
-              top: 9,
-              right: 10,
-              width: 8,
-              height: 8,
-              borderRadius: 4,
-              backgroundColor: c.highlight,
-            }}
-          />
+          {unread ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: 9,
+                right: 10,
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: c.highlight,
+              }}
+            />
+          ) : null}
         </IconButton>
       </View>
 

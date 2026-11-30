@@ -11,6 +11,9 @@ type Cart = {
   step: (productId: string, by: number) => void;
   replaceAll: (lines: CartLine[]) => void;
   clear: () => void;
+  /** The order being changed, when Change order was pressed (else null). */
+  editingOrderId: string | null;
+  startEditing: (orderId: string, lines: CartLine[]) => void;
   count: number;
   subtotal: number;
 };
@@ -28,6 +31,7 @@ export function CartProvider({
   initial?: CartLine[];
 }) {
   const [lines, setLines] = useState<CartLine[]>(initial);
+  const [editingOrderId, setEditing] = useState<string | null>(null);
   const value = useMemo<Cart>(() => {
     const qty = (id: string) => lines.find((l) => l.productId === id)?.qty ?? 0;
     const setQty = (id: string, q: number) =>
@@ -40,12 +44,23 @@ export function CartProvider({
       qty,
       setQty,
       step: (id, by) => setQty(id, Math.max(0, qty(id) + by)),
-      replaceAll: (next) => setLines(next.filter((l) => l.qty > 0)),
-      clear: () => setLines([]),
+      replaceAll: (next) => {
+        setEditing(null);
+        setLines(next.filter((l) => l.qty > 0));
+      },
+      clear: () => {
+        setLines([]);
+        setEditing(null);
+      },
+      editingOrderId,
+      startEditing: (id, next) => {
+        setEditing(id);
+        setLines(next.filter((l) => l.qty > 0));
+      },
       count: empanadaCount(lines, PRODUCTS),
       subtotal: subtotalCents(lines, PRODUCTS),
     };
-  }, [lines]);
+  }, [lines, editingOrderId]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 

@@ -6,10 +6,13 @@ import Index from '@/app/index';
 import SignIn from '@/app/sign-in';
 import StoreLayout from '@/app/store/_layout';
 import StoreTabs from '@/app/store/(tabs)/_layout';
+import StoreAccount from '@/app/store/(tabs)/account';
 import StoreHome from '@/app/store/(tabs)/index';
+import Orders from '@/app/store/(tabs)/orders';
 import Products from '@/app/store/(tabs)/products';
 import Checkout from '@/app/store/checkout';
 import Flavor from '@/app/store/flavor/[id]';
+import Notifications from '@/app/store/notifications';
 import OrderDetail from '@/app/store/order/[id]';
 
 jest.mock('expo-font', () => ({
@@ -35,6 +38,9 @@ const routes = {
   'store/(tabs)/_layout': StoreTabs,
   'store/(tabs)/index': StoreHome,
   'store/(tabs)/products': Products,
+  'store/(tabs)/orders': Orders,
+  'store/(tabs)/account': StoreAccount,
+  'store/notifications': Notifications,
   'store/checkout': Checkout,
   'store/flavor/[id]': Flavor,
   'store/order/[id]': OrderDetail,
@@ -78,7 +84,7 @@ describe('store ordering on sample data', () => {
     press('to-checkout');
     await screen.findByText('Review & pay');
     expect(app.getPathname()).toBe('/store/checkout');
-    // Mon 8 AM: Tue Dec 1 closes 8 PM (36 h) is too soon; Wed Dec 2 (60 h) is the first.
+    // Mon 8 AM: Tue Dec 1 opens 27 h away (too soon); Wed Dec 2 (51 h) is the first.
     expect(screen.queryByTestId('day-12-1')).toBeNull();
     expect(screen.getByTestId('day-12-2')).toBeTruthy();
     // Delivery: only the El Cajon Thursday route.
@@ -91,5 +97,50 @@ describe('store ordering on sample data', () => {
     await act(async () => press('place-order'));
     expect(app.getPathname()).toBe('/store/order/o-1043');
     expect(screen.getByText('Order #1043')).toBeTruthy();
+  });
+
+  it('Orders lists upcoming and past, and Reorder fills checkout', async () => {
+    const app = renderRouter(routes, { initialUrl: '/store/orders' });
+    expect(await screen.findByText('Upcoming (1)')).toBeTruthy();
+    expect(screen.getByText(/Order #1042/)).toBeTruthy();
+    expect(screen.getByText('Fri, Nov 20')).toBeTruthy();
+    press('reorder-o-1031');
+    await screen.findByText('Review & pay');
+    expect(app.getPathname()).toBe('/store/checkout');
+    expect(screen.getByText('108 empanadas')).toBeTruthy();
+  });
+
+  it('Order detail shows progress and lets the store change it before the deadline', async () => {
+    const app = renderRouter(routes, { initialUrl: '/store/order/o-1042' });
+    expect(await screen.findByText('Order #1042')).toBeTruthy();
+    expect(screen.getByText('On the way')).toBeTruthy();
+    expect(screen.getByText(/change this order until Tue, Dec 1 at 11:00 AM/)).toBeTruthy();
+    press('change-order');
+    expect(app.getPathname()).toBe('/store/products');
+    expect(screen.getByTestId('qty-emp-beef').props.children).toBe(36);
+    press('plus-emp-beef');
+    press('to-checkout');
+    expect(await screen.findByText('Change order #1042')).toBeTruthy();
+    await act(async () => press('place-order'));
+    expect(app.getPathname()).toBe('/store/order/o-1042');
+    expect(screen.getByText('126 empanadas')).toBeTruthy();
+  });
+
+  it('Notifications can all be marked read', async () => {
+    renderRouter(routes, { initialUrl: '/store/notifications' });
+    expect(await screen.findByText('Order confirmed')).toBeTruthy();
+    fireEvent.press(screen.getByText('Mark all read'));
+    expect(screen.queryByText('Mark all read')).toBeNull();
+  });
+
+  it('Account switches between Dark, Light and Phone setting', async () => {
+    renderRouter(routes, { initialUrl: '/store/account' });
+    expect(await screen.findByText('My account')).toBeTruthy();
+    expect(screen.getByText('El Cajon area · Thursdays')).toBeTruthy();
+    fireEvent.press(screen.getByText('Light'));
+    expect(screen.getByRole('radio', { name: 'Light' }).props.accessibilityState.selected).toBe(
+      true,
+    );
+    fireEvent.press(screen.getByText('Dark'));
   });
 });
