@@ -12,6 +12,8 @@ Right now the app runs on **sample data**. Real accounts, orders and payments co
 | `src/components/`        | Shared pieces: buttons, cards, icons, the logo, tab bars                                                                    |
 | `src/theme/`             | Approved colors (dark default + light), fonts, corner sizes                                                                 |
 | `src/lib/order-rules.ts` | The wholesale rules (50 minimum, $2 each, 48 hours ahead, route days). Plain functions so the server can use the same rules |
+| `supabase/migrations/`   | The database: tables, the order rules and who can see what. Applied to Supabase test, then live, from Deploy Day            |
+| `supabase/tests/`        | Database tests. CI runs them on a throwaway Postgres; `scripts/db-test.sh` runs them on a computer with Postgres            |
 | `src/data/`              | Sample products and orders                                                                                                  |
 | `assets/`                | Official logo (always on black) and product photos                                                                          |
 
@@ -49,3 +51,9 @@ npm run web       # in a browser
 npm start         # then scan the QR code with Expo Go
 npm test          # tests
 ```
+
+## The database
+
+The tables and the order rules live in `supabase/migrations/`, one file per change, applied in name order. The database enforces the wholesale rules itself (approved stores only, 50 minimum, $2 copied onto each line, 48 hours before 11 AM, route days, change or cancel until the cutoff), so an old app or a bad request can't break them. Stores, reps and admin each see only what they should (row-level security).
+
+A migration reaches Supabase only from Deploy Day, test project first and live after, never from CI.
