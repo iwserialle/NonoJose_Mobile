@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Body, Button, Card, Heading, Label } from '@/components/ui';
 import { ROLE_HOME, useSession, type Role } from '@/state/session';
 import { LOGO_BLACK } from '@/theme/colors';
+import { looksLikeEmail } from '@/lib/auth-messages';
+import { BACKEND_ON } from '@/lib/supabase';
 import { SHOW_TEST_LOGINS } from '@/lib/variant';
 import { useTheme } from '@/theme';
 
@@ -21,14 +23,45 @@ const TEST_LOGINS: { role: Role; title: string }[] = [
 export default function SignIn() {
   const { c, fonts, radius } = useTheme();
   const insets = useSafeAreaInsets();
-  const { signInAs } = useSession();
+  const { signInAs, signInWithEmail, resetPassword } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const enter = (role: Role) => {
     signInAs(role);
     router.replace(ROLE_HOME[role]);
+  };
+
+  const submit = async () => {
+    if (!BACKEND_ON) {
+      setNote('Real sign-in isn’t switched on in this version yet. Use a test login below.');
+      return;
+    }
+    if (!looksLikeEmail(email) || !password) {
+      setNote('Enter the email from your invite and your password.');
+      return;
+    }
+    setBusy(true);
+    setNote('');
+    const result = await signInWithEmail(email, password);
+    setBusy(false);
+    if ('error' in result) setNote(result.error);
+    else router.replace(ROLE_HOME[result.user.role]);
+  };
+
+  const forgot = async () => {
+    if (!BACKEND_ON) {
+      setNote('Password reset isn’t switched on in this version yet.');
+      return;
+    }
+    if (!looksLikeEmail(email)) {
+      setNote('Type your email above, then tap “Forgot password?” again.');
+      return;
+    }
+    const error = await resetPassword(email);
+    setNote(error ?? `If ${email.trim()} has an account, a reset link is on its way.`);
   };
 
   const input = {
@@ -106,19 +139,19 @@ export default function SignIn() {
             />
           </View>
           <Button
-            title="Sign in"
-            onPress={() =>
-              setNote('Real sign-in arrives with the server. For now, use a test login below.')
-            }
+            testID="sign-in"
+            title={busy ? 'Signing in…' : 'Sign in'}
+            disabled={busy}
+            onPress={submit}
           />
           <Button
             variant="outline"
             title="Forgot password?"
-            onPress={() => setNote('Password reset arrives with the server.')}
+            onPress={forgot}
             style={{ borderWidth: 0, minHeight: 44, alignSelf: 'center' }}
           />
           {note ? (
-            <Body muted size={14} style={{ textAlign: 'center' }}>
+            <Body muted size={14} style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">
               {note}
             </Body>
           ) : null}

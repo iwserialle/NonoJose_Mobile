@@ -37,7 +37,9 @@ App IDs are `com.nonojose.wholesale` (plus `.test` / `.dev`), named for Nono Jos
 2. Add an Expo access token to this repo's GitHub secrets as **`EXPO_TOKEN`**.
 3. Run the first iOS build once from a computer (`npx eas-cli@latest build --profile test --platform ios`) so it can create the Apple signing certificates. After that, use the **EAS build** button.
 
-The **test logins** on the sign-in screen show only in the Dev and Test apps. The production app (and a web build made with `APP_VARIANT=production`) hides them.
+4. **Connect the database** (Supabase test project `nonojose-test`). On expo.dev, open the project, then Environment variables, and add two variables to the **preview** environment (the test app): `EXPO_PUBLIC_SUPABASE_URL` (the project URL) and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the project's publishable key from Supabase, Project Settings, API Keys). Add the same two to the admin website in Amplify (App settings, Environment variables). Live values go in the **production** environment later. Without them, the app runs on sample data only.
+
+**Sign-in** is by email and password from an invite; there is no open sign-up. The **test logins** on the sign-in screen show only in the Dev and Test apps. The production app (and a web build made with `APP_VARIANT=production`) hides them.
 
 Secrets only ever go in GitHub, Expo or Supabase settings, never in a file or a chat.
 
