@@ -6,7 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Icon } from '@/components/icons';
 import { Body, Button, Card, Heading, Label } from '@/components/ui';
-import { SAMPLE_STORE, type Order, type OrderStatus } from '@/data/orders';
+import { type Order, type OrderStatus } from '@/data/orders';
 import { PRODUCTS } from '@/data/products';
 import { clockTime, shortDate } from '@/lib/format';
 import { canChange, empanadaCount, formatCents, orderDeadline } from '@/lib/order-rules';
@@ -42,7 +42,7 @@ export default function OrderDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c, radius } = useTheme();
   const insets = useSafeAreaInsets();
-  const { byId } = useOrders();
+  const { byId, store } = useOrders();
   const { startEditing, replaceAll } = useCart();
   const [showReceipt, setShowReceipt] = useState(false);
   const [now] = useState(() => new Date());
@@ -155,7 +155,7 @@ export default function OrderDetail() {
             </Body>
             <Body size={14} style={{ lineHeight: 20 }}>
               {o.fulfillment === 'delivery'
-                ? `${SAMPLE_STORE.area} route, with your rep. You'll get a notification when it's on the way.`
+                ? `${store.area} route, with your rep. You'll get a notification when it's on the way.`
                 : "Parkway Plaza food court, 415 Fletcher Pkwy, El Cajon. We'll let you know when it's ready."}
             </Body>
           </View>

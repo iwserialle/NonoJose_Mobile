@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { Screen } from '@/components/screen';
 import { Body, Button, Card, Heading, IconButton, Label, Logo } from '@/components/ui';
-import { SAMPLE_STORE, STATUS_LABEL } from '@/data/orders';
+import { STATUS_LABEL } from '@/data/orders';
 import { PRODUCTS, productById, TRAY_PHOTO } from '@/data/products';
 import { shortDate } from '@/lib/format';
 import { empanadaCount, formatCents, WHOLESALE_RULES } from '@/lib/order-rules';
@@ -21,7 +21,7 @@ const FAVORITES = ['emp-beef', 'sauce-chimichurri-8oz'];
 export default function StoreHome() {
   const { c, radius } = useTheme();
   const { user } = useSession();
-  const { upcoming, orders } = useOrders();
+  const { upcoming, orders, store } = useOrders();
   const { replaceAll } = useCart();
   const { unread } = useNotices();
   const next = upcoming[0];
@@ -122,7 +122,7 @@ export default function StoreHome() {
                 />
                 <Body muted size={14}>
                   {next.fulfillment === 'delivery'
-                    ? `Delivery on your rep's ${SAMPLE_STORE.area} route`
+                    ? `Delivery on your rep's ${store.area} route`
                     : 'Pickup at Parkway Plaza'}
                 </Body>
               </View>

@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Body, Heading, Label } from '@/components/ui';
-import { SAMPLE_STORE, STATUS_LABEL, type Order } from '@/data/orders';
+import { STATUS_LABEL, type Order } from '@/data/orders';
 import { PRODUCTS } from '@/data/products';
 import { shortDate } from '@/lib/format';
 import { empanadaCount, formatCents } from '@/lib/order-rules';
@@ -17,7 +17,7 @@ const how = (o: Order) => (o.fulfillment === 'pickup' ? 'Pickup' : 'Delivery');
 /** Store Orders: upcoming orders on top, past orders with Reorder. */
 export default function Orders() {
   const { c, fonts, radius } = useTheme();
-  const { upcoming, previous } = useOrders();
+  const { upcoming, previous, store } = useOrders();
   const { replaceAll } = useCart();
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
 
@@ -163,9 +163,8 @@ export default function Orders() {
                 </View>
               </View>
               <Body muted size={14}>
-                {how(o)} ·{' '}
-                {o.fulfillment === 'delivery' ? `${SAMPLE_STORE.area} route` : 'Parkway Plaza'} ·
-                Order #{o.number}
+                {how(o)} · {o.fulfillment === 'delivery' ? `${store.area} route` : 'Parkway Plaza'}{' '}
+                · Order #{o.number}
               </Body>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Body>{empanadaCount(o.lines, PRODUCTS)} empanadas</Body>

@@ -6,7 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 import { signOutAndLeave, ThemeSwitch } from '@/components/account-basics';
 import { Screen } from '@/components/screen';
 import { Body, Card, Heading } from '@/components/ui';
-import { SAMPLE_STORE } from '@/data/orders';
+import { useOrders } from '@/state/orders';
 import { useSession } from '@/state/session';
 import { useTheme } from '@/theme';
 
@@ -16,6 +16,7 @@ type Row = { key: string; label: string; sub: string; more: string; go?: () => v
 export default function StoreAccount() {
   const { c, radius } = useTheme();
   const { user, signOut } = useSession();
+  const { store } = useOrders();
   const [open, setOpen] = useState<string | null>(null);
   const [askDelete, setAskDelete] = useState(false);
 
@@ -23,7 +24,7 @@ export default function StoreAccount() {
     {
       key: 'pay',
       label: 'How you pay',
-      sub: SAMPLE_STORE.payLaterAllowed ? 'Card · or pay on delivery' : 'Card',
+      sub: store.payLaterAllowed ? 'Card · or pay on delivery' : 'Card',
       more: 'Saved cards and payment choices arrive with real payments.',
     },
     {
@@ -43,7 +44,7 @@ export default function StoreAccount() {
       key: 'help',
       label: 'Help and contact',
       sub: 'Call or text your rep, or Nono José',
-      more: `Your rep: ${SAMPLE_STORE.repName}. Phone numbers come with real accounts.`,
+      more: `Your rep: ${store.repName}. Phone numbers come with real accounts.`,
     },
   ];
 
@@ -69,11 +70,11 @@ export default function StoreAccount() {
       <Card style={{ padding: 16, gap: 10, borderRadius: 18 }}>
         <Heading size={20}>{user?.storeName}</Heading>
         <Body muted size={13} style={{ lineHeight: 19 }}>
-          {SAMPLE_STORE.address}
+          {store.address}
         </Body>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {chip(`${SAMPLE_STORE.area} area · ${SAMPLE_STORE.routeDayName}`)}
-          {chip(`Rep: ${SAMPLE_STORE.repName}`)}
+          {store.area ? chip(`${store.area} area · ${store.routeDayName}`) : null}
+          {chip(`Rep: ${store.repName}`)}
         </View>
       </Card>
 

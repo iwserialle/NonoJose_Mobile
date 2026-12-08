@@ -48,10 +48,25 @@ jest.mock('@/lib/supabase', () => {
       select: () => q,
       eq: (_col: string, v: string) => ((id = v), q),
       limit: () => q,
+      order: () => q,
       maybeSingle: async () => ({
         data: (name === 'profiles' ? PROFILES : MEMBERS)[id] ?? null,
         error: null,
       }),
+      // The signed-in store's details, and no orders yet.
+      single: async () => ({
+        data: {
+          legal_name: 'Sample Café LLC',
+          dba: 'Sample Café',
+          address: '1 Main St',
+          city: 'El Cajon',
+          pay_options: ['card'],
+          delivery_areas: { name: 'East County', route_weekday: 5 },
+          rep: { full_name: 'Marco' },
+        },
+        error: null,
+      }),
+      then: (done: (r: unknown) => unknown) => done({ data: [], error: null }),
     };
     return q;
   };

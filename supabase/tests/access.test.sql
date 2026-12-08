@@ -73,6 +73,7 @@ select tests.expect((select payment_status from public.orders where id = (select
 -- Once paid, the store can't change the order itself.
 select tests.act_as('00000000-0000-0000-0000-00000000000c');
 select tests.expect_error(format($$ select public.change_order(%L,
-  '[{"product_id":"emp-beef","quantity":60}]') $$, (select id from o1)), 'already paid');
+  '[{"product_id":"emp-beef","quantity":60}]', 'pickup', current_date + 5, 'card') $$,
+  (select id from o1)), 'already paid');
 
 select tests.reset();
