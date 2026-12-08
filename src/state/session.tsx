@@ -109,18 +109,22 @@ async function loadUser(id: string, email: string): Promise<SessionUser> {
 export function SessionProvider({
   children,
   initialRole,
+  initialUser,
 }: {
   children: ReactNode;
   initialRole?: Role;
+  /** Tests only: open already signed in as this person. */
+  initialUser?: SessionUser;
 }) {
   const [user, setUser] = useState<SessionUser | null>(
-    initialRole ? SAMPLE_USERS[initialRole] : null,
+    initialUser ?? (initialRole ? SAMPLE_USERS[initialRole] : null),
   );
   // With no database (or a sample login passed in), there is nothing to restore.
-  const [ready, setReady] = useState(!supabase || !!initialRole);
+  const preset = !!(initialRole || initialUser);
+  const [ready, setReady] = useState(!supabase || preset);
 
   useEffect(() => {
-    if (!supabase || initialRole) return;
+    if (!supabase || preset) return;
     let live = true;
     supabase.auth
       .getSession()
@@ -139,7 +143,7 @@ export function SessionProvider({
       live = false;
       sub.subscription.unsubscribe();
     };
-  }, [initialRole]);
+  }, [preset]);
 
   const signInWithEmail = useCallback<Session['signInWithEmail']>(async (email, password) => {
     if (!supabase) return { error: 'Real sign-in isn’t switched on in this version yet.' };

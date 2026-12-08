@@ -5,12 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icons';
 import { Body, Button, Card, Heading, Label } from '@/components/ui';
-import {
-  PICKUP_ADDRESS,
-  SAMPLE_STORE,
-  type FulfillmentType,
-  type PaymentOption,
-} from '@/data/orders';
+import { PICKUP_ADDRESS, type FulfillmentType, type PaymentOption } from '@/data/orders';
 import { PRODUCTS } from '@/data/products';
 import { sameDay, shortDate, weekdayShort } from '@/lib/format';
 import {
@@ -29,21 +24,23 @@ export default function Checkout() {
   const { c, fonts, radius } = useTheme();
   const insets = useSafeAreaInsets();
   const { lines, count, subtotal, clear, editingOrderId } = useCart();
-  const { place, update, byId } = useOrders();
+  const { place, update, byId, store } = useOrders();
   // Change order starts from the order's own choices.
   const editing = editingOrderId ? byId(editingOrderId) : undefined;
   const [fulfillment, setFulfillment] = useState<FulfillmentType>(editing?.fulfillment ?? 'pickup');
   const [payment, setPayment] = useState<PaymentOption>(editing?.payment ?? 'card');
   const [picked, setPicked] = useState<Date | null>(editing?.date ?? null);
   const [now] = useState(() => new Date());
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
 
   const days = useMemo(
     () =>
       availableDays(now, {
         count: 5,
-        weekdays: fulfillment === 'delivery' ? SAMPLE_STORE.routeWeekdays : undefined,
+        weekdays: fulfillment === 'delivery' ? store.routeWeekdays : undefined,
       }),
-    [fulfillment, now],
+    [fulfillment, now, store.routeWeekdays],
   );
   const day = picked && days.some((d) => sameDay(d, picked)) ? picked : null;
   const ok = meetsMinimum(count) && !!day;
@@ -54,20 +51,20 @@ export default function Checkout() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/store/products'));
   const payLater = fulfillment === 'pickup' ? 'Pay at pickup' : 'Pay on delivery';
 
-  const placeOrder = () => {
-    if (!ok || !day) return;
-    const details = {
-      lines,
-      fulfillment,
-      date: day,
-      payment,
-      paid: payment === 'card',
-      totalCents: subtotal,
-    };
-    const id = editing ? editing.id : place(details).id;
-    if (editing) update(editing.id, details);
+  const placeOrder = async () => {
+    if (!ok || !day || busy) return;
+    const details = { lines, fulfillment, date: day, payment, totalCents: subtotal };
+    setBusy(true);
+    setProblem('');
+    const result = editing ? await update(editing.id, details) : await place(details);
+    setBusy(false);
+    // The server re-checks every rule; if it says no, keep the cart and explain why.
+    if ('error' in result) {
+      setProblem(result.error);
+      return;
+    }
     clear();
-    router.replace(`/store/order/${id}`);
+    router.replace(`/store/order/${result.order.id}`);
   };
 
   return (
@@ -166,7 +163,9 @@ export default function Checkout() {
         <Body muted size={13} style={{ lineHeight: 19 }}>
           {fulfillment === 'pickup'
             ? `${PICKUP_ADDRESS}. Pickups need 48 hours' notice.`
-            : `Delivered on your rep's ${SAMPLE_STORE.area} route day. Orders need 48 hours' notice.`}
+            : store.area
+              ? `Delivered on your rep's ${store.area} route day. Orders need 48 hours' notice.`
+              : 'Delivery starts once the office sets your delivery area. Pickup is open now.'}
         </Body>
 
         <Label>Pick a day</Label>
@@ -214,7 +213,7 @@ export default function Checkout() {
           {(
             [
               ['card', 'Pay now by card'],
-              ...(SAMPLE_STORE.payLaterAllowed ? [['pay_later', payLater]] : []),
+              ...(store.payLaterAllowed ? [['pay_later', payLater]] : []),
             ] as [PaymentOption, string][]
           ).map(([key, title]) => {
             const on = key === payment;
@@ -261,7 +260,7 @@ export default function Checkout() {
         </View>
         {payment === 'card' ? (
           <Body muted size={12}>
-            Card payment is in test mode until the server is connected. No card is charged.
+            Card payment is in test mode. No card is charged.
           </Body>
         ) : null}
       </ScrollView>
@@ -276,15 +275,27 @@ export default function Checkout() {
           backgroundColor: c.card,
         }}
       >
+        {problem ? (
+          <Body
+            size={14}
+            style={{ color: c.bad, paddingBottom: 10 }}
+            accessibilityLiveRegion="polite"
+            testID="order-problem"
+          >
+            {problem}
+          </Body>
+        ) : null}
         <Button
           testID="place-order"
-          disabled={!ok}
+          disabled={!ok || busy}
           title={
-            !meetsMinimum(count)
-              ? `Add ${stillNeeded(count)} more to place order`
-              : day
-                ? `${editing ? 'Save changes' : 'Place order'} · ${shortDate(day)} · ${formatCents(subtotal)}`
-                : 'Pick a day to place order'
+            busy
+              ? 'Sending…'
+              : !meetsMinimum(count)
+                ? `Add ${stillNeeded(count)} more to place order`
+                : day
+                  ? `${editing ? 'Save changes' : 'Place order'} · ${shortDate(day)} · ${formatCents(subtotal)}`
+                  : 'Pick a day to place order'
           }
           onPress={placeOrder}
         />

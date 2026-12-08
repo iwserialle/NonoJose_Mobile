@@ -85,9 +85,30 @@ update public.products set price_cents = 200 where id = 'emp-beef';
 -- 7. Change and cancel until the cutoff.
 select tests.act_as('00000000-0000-0000-0000-00000000000c');
 select tests.expect((select empanada_count from public.change_order((select id from placed),
-  '[{"product_id":"emp-beef","quantity":70}]')) = 70, 'store changes before the cutoff');
+  '[{"product_id":"emp-beef","quantity":70}]', 'delivery', (select fulfill_on from placed), 'pay_later'))
+  = 70, 'store changes items before the cutoff');
 select tests.expect_error(format($$ select public.change_order(%L,
-  '[{"product_id":"emp-beef","quantity":10}]') $$, (select id from placed)), 'at least 50');
+  '[{"product_id":"emp-beef","quantity":10}]', 'delivery', %L, 'pay_later') $$,
+  (select id from placed), (select fulfill_on from placed)), 'at least 50');
+
+-- Change order can move the day and switch to pickup and card; every rule applies to the new day.
+create temp table moved as select * from public.change_order((select id from placed),
+  '[{"product_id":"emp-beef","quantity":60}]', 'pickup', current_date + 6, 'card');
+select tests.expect((select fulfill_on from moved) = current_date + 6, 'day moved');
+select tests.expect((select fulfillment from moved) = 'pickup'
+  and (select area_id from moved) is null
+  and (select pickup_location_id from moved) = 'parkway-plaza', 'switched to pickup');
+select tests.expect((select status from moved) = 'placed', 'card order waits for payment again');
+select tests.expect((select total_cents from moved) = 60 * 200, 'total recomputed');
+select tests.expect_error(format($$ select public.change_order(%L,
+  '[{"product_id":"emp-beef","quantity":60}]', 'pickup', current_date + 1, 'card') $$,
+  (select id from placed)), 'close 48 hours');
+select tests.expect_error(format($$ select public.change_order(%L,
+  '[{"product_id":"emp-beef","quantity":60}]', 'delivery', %L, 'card') $$,
+  (select id from placed), tests.next_weekday(3, 4)), 'only on the store''s route day');
+-- Back to the Friday delivery for the cutoff checks below.
+select public.change_order((select id from placed),
+  '[{"product_id":"emp-beef","quantity":70}]', 'delivery', (select fulfill_on from placed), 'pay_later');
 
 -- Past the cutoff: move the order to tomorrow as the office, then the store can't cancel.
 select tests.reset();
@@ -96,7 +117,15 @@ select tests.act_as('00000000-0000-0000-0000-00000000000c');
 select tests.expect_error(format($$ select public.cancel_order(%L) $$, (select id from placed)),
   'Changes for this day have closed');
 select tests.expect_error(format($$ select public.change_order(%L,
-  '[{"product_id":"emp-beef","quantity":80}]') $$, (select id from placed)), 'close 48 hours');
+  '[{"product_id":"emp-beef","quantity":80}]', 'pickup', current_date + 5, 'pay_later') $$,
+  (select id from placed)), 'Changes for this day have closed');
+
+-- The office can still move it after the cutoff (to a day that passes the other rules).
+select tests.act_as('00000000-0000-0000-0000-00000000000a');
+select tests.expect((select fulfill_on from public.change_order((select id from placed),
+  '[{"product_id":"emp-beef","quantity":80}]', 'pickup', current_date + 2, 'pay_later'))
+  = current_date + 2, 'admin moves an order after the cutoff');
+select tests.act_as('00000000-0000-0000-0000-00000000000c');
 
 -- Admin can still cancel after the cutoff.
 select tests.act_as('00000000-0000-0000-0000-00000000000a');
