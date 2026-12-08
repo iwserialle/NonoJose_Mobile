@@ -9,6 +9,7 @@ import {
   stillNeeded,
   subtotalCents,
 } from '@/lib/order-rules';
+import { AREAS } from '@/data/admin';
 
 const products = [
   { id: 'beef', priceCents: 200, countsTowardMinimum: true },
@@ -17,17 +18,17 @@ const products = [
 ];
 
 describe('wholesale order rules', () => {
-  it('counts only empanadas toward the 100 minimum, mixed and matched', () => {
+  it('counts only empanadas toward the 50 minimum, mixed and matched', () => {
     const lines = [
       { productId: 'beef', qty: 60 },
       { productId: 'chicken', qty: 40 },
       { productId: 'chimi', qty: 5 },
     ];
     expect(empanadaCount(lines, products)).toBe(100);
-    expect(meetsMinimum(100)).toBe(true);
-    expect(meetsMinimum(99)).toBe(false);
-    expect(stillNeeded(84)).toBe(16);
-    expect(stillNeeded(120)).toBe(0);
+    expect(meetsMinimum(50)).toBe(true);
+    expect(meetsMinimum(49)).toBe(false);
+    expect(stillNeeded(34)).toBe(16);
+    expect(stillNeeded(100)).toBe(0);
   });
 
   it('prices every empanada at $2.00', () => {
@@ -52,6 +53,21 @@ describe('wholesale order rules', () => {
     expect(days.map((d) => d.getDay())).toEqual([4, 4]);
     expect(days[0].getDate()).toBe(3);
     expect(isDayAllowed(new Date(2026, 11, 2), now, { weekdays: [4] })).toBe(false);
+  });
+
+  it('has the five route days from Nono José', () => {
+    const days = Object.fromEntries(AREAS.map((a) => [a.name, a.weekday]));
+    expect(days).toEqual({
+      'Northeast SD': 1,
+      'Northwest SD': 2,
+      'South Bay': 3,
+      'San Diego': 4,
+      'East County': 5,
+      'Pickup · Parkway Plaza': null,
+    });
+    // East County is Friday, so Monday morning's first delivery day is Fri Dec 4.
+    const now = new Date(2026, 10, 30, 8, 0);
+    expect(availableDays(now, { count: 1, weekdays: [5] })[0].getDate()).toBe(4);
   });
 });
 

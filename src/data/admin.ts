@@ -13,8 +13,13 @@ export type AdminOrder = {
 };
 
 export const REPS = [
-  { id: 'r1', name: 'Marco Díaz (sample)', areas: 'El Cajon · La Mesa', salesCents: 610000 },
-  { id: 'r2', name: 'Rep 2 (sample)', areas: 'Santee · Lakeside', salesCents: 374000 },
+  { id: 'r1', name: 'Marco Díaz (sample)', areas: 'East County · South Bay', salesCents: 610000 },
+  {
+    id: 'r2',
+    name: 'Rep 2 (sample)',
+    areas: 'San Diego · Northeast SD · Northwest SD',
+    salesCents: 374000,
+  },
 ];
 
 export type AdminStore = {
@@ -31,7 +36,7 @@ export type AdminStore = {
 export const ADMIN_STORES: AdminStore[] = [
   {
     name: 'Sample Café',
-    area: 'El Cajon',
+    area: 'East County',
     repId: 'r1',
     lastOrderDays: 5,
     lastLogin: 'today',
@@ -39,7 +44,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Corner Market',
-    area: 'La Mesa',
+    area: 'South Bay',
     repId: 'r1',
     lastOrderDays: 9,
     lastLogin: 'yesterday',
@@ -47,7 +52,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Fletcher Coffee',
-    area: 'El Cajon',
+    area: 'East County',
     repId: 'r1',
     lastOrderDays: 12,
     lastLogin: '4 days ago',
@@ -55,7 +60,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Rancho Market',
-    area: 'Santee',
+    area: 'San Diego',
     repId: 'r2',
     lastOrderDays: 6,
     lastLogin: 'today',
@@ -63,7 +68,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Alpine Bakery',
-    area: 'Lakeside',
+    area: 'San Diego',
     repId: 'r2',
     lastOrderDays: 10,
     lastLogin: 'last week',
@@ -71,7 +76,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Morning Brew',
-    area: 'Santee',
+    area: 'Northeast SD',
     repId: 'r2',
     lastOrderDays: 26,
     lastLogin: '3 weeks ago',
@@ -79,7 +84,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Bean & Leaf',
-    area: 'Lakeside',
+    area: 'Northwest SD',
     repId: 'r2',
     lastOrderDays: 24,
     lastLogin: '2 weeks ago',
@@ -87,7 +92,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Main St Deli',
-    area: 'La Mesa',
+    area: 'South Bay',
     repId: 'r1',
     lastOrderDays: 41,
     lastLogin: 'over a month ago',
@@ -95,7 +100,7 @@ export const ADMIN_STORES: AdminStore[] = [
   },
   {
     name: 'Sunrise Coffee',
-    area: 'El Cajon',
+    area: 'East County',
     repId: 'r1',
     lastOrderDays: null,
     lastLogin: 'today',
@@ -110,9 +115,9 @@ export const ADMIN_ORDERS: AdminOrder[] = [
   {
     number: 1042,
     store: 'Sample Café',
-    date: d(11, 3),
+    date: d(11, 4),
     how: 'delivery',
-    area: 'El Cajon',
+    area: 'East County',
     qty: 120,
     totalCents: 24000,
     paid: true,
@@ -120,9 +125,9 @@ export const ADMIN_ORDERS: AdminOrder[] = [
   {
     number: 1041,
     store: 'Fletcher Coffee',
-    date: d(11, 3),
+    date: d(11, 4),
     how: 'delivery',
-    area: 'El Cajon',
+    area: 'East County',
     qty: 120,
     totalCents: 24000,
     paid: true,
@@ -132,7 +137,7 @@ export const ADMIN_ORDERS: AdminOrder[] = [
     store: 'Alpine Bakery',
     date: d(11, 3),
     how: 'delivery',
-    area: 'Lakeside',
+    area: 'San Diego',
     qty: 110,
     totalCents: 22000,
     paid: false,
@@ -142,7 +147,7 @@ export const ADMIN_ORDERS: AdminOrder[] = [
     store: 'Rancho Market',
     date: d(11, 3),
     how: 'delivery',
-    area: 'Santee',
+    area: 'San Diego',
     qty: 140,
     totalCents: 28000,
     paid: true,
@@ -152,7 +157,7 @@ export const ADMIN_ORDERS: AdminOrder[] = [
     store: 'Corner Market',
     date: d(11, 2),
     how: 'delivery',
-    area: 'La Mesa',
+    area: 'South Bay',
     qty: 100,
     totalCents: 20000,
     paid: false,
@@ -170,9 +175,9 @@ export const ADMIN_ORDERS: AdminOrder[] = [
   {
     number: 1036,
     store: 'Main St Deli',
-    date: d(10, 19),
+    date: d(10, 18),
     how: 'delivery',
-    area: 'La Mesa',
+    area: 'South Bay',
     qty: 120,
     totalCents: 24000,
     paid: true,
@@ -203,10 +208,13 @@ export const DASHBOARD = {
 
 export type Area = { name: string; weekday: number | null; zips: string; rep: string };
 
+// Route days from Nono José (11/30). The cities and ZIP codes in each area are not set yet.
 export const AREAS: Area[] = [
-  { name: 'El Cajon', weekday: 4, zips: '92019, 92020, 92021', rep: 'Marco Díaz (sample)' },
-  { name: 'La Mesa', weekday: 3, zips: '91941, 91942', rep: 'Marco Díaz (sample)' },
-  { name: 'Santee · Lakeside', weekday: 4, zips: '92071, 92040', rep: 'Rep 2 (sample)' },
+  { name: 'Northeast SD', weekday: 1, zips: 'ZIPs to confirm', rep: 'Rep 2 (sample)' },
+  { name: 'Northwest SD', weekday: 2, zips: 'ZIPs to confirm', rep: 'Rep 2 (sample)' },
+  { name: 'South Bay', weekday: 3, zips: 'ZIPs to confirm', rep: 'Marco Díaz (sample)' },
+  { name: 'San Diego', weekday: 4, zips: 'ZIPs to confirm', rep: 'Rep 2 (sample)' },
+  { name: 'East County', weekday: 5, zips: 'ZIPs to confirm', rep: 'Marco Díaz (sample)' },
   {
     name: 'Pickup · Parkway Plaza',
     weekday: null,
@@ -227,7 +235,7 @@ export const WEEK_DELIVERIES = [
   },
   {
     date: d(11, 2),
-    area: 'La Mesa',
+    area: 'South Bay',
     rep: 'Marco Díaz (sample)',
     stores: 4,
     qty: 480,
@@ -235,18 +243,18 @@ export const WEEK_DELIVERIES = [
   },
   {
     date: d(11, 3),
-    area: 'El Cajon',
-    rep: 'Marco Díaz (sample)',
-    stores: 6,
-    qty: 710,
-    owedCents: 42000,
-  },
-  {
-    date: d(11, 3),
-    area: 'Santee · Lakeside',
+    area: 'San Diego',
     rep: 'Rep 2 (sample)',
     stores: 5,
     qty: 620,
     owedCents: 24000,
+  },
+  {
+    date: d(11, 4),
+    area: 'East County',
+    rep: 'Marco Díaz (sample)',
+    stores: 6,
+    qty: 710,
+    owedCents: 42000,
   },
 ];
