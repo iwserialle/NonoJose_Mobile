@@ -30,3 +30,24 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test -- --ci
+
+  # The database: applies every migration to a throwaway Postgres and runs the
+  # rule and access tests in supabase/tests. Nothing here touches a real project.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/db-test.sh
